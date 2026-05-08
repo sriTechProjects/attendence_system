@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Analytics System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Auth Container -->
+        <div id="auth-container" class="container">
+            <div class="auth-card glass">
+                <h1>S.A.A.S</h1>
+                <p>Student Attendance Analytics</p>
+                <div class="tabs">
+                    <button id="tab-login" class="tab active" onclick="switchTab('login')">Login</button>
+                    <button id="tab-register" class="tab" onclick="switchTab('register')">Register</button>
+                </div>
+                
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                </form>
+
+                <form id="register-form" style="display: none;">
+                    <div class="input-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" required placeholder="John Doe">
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-email">Email</label>
+                        <input type="email" id="reg-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-role">Role</label>
+                        <select id="reg-role">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Create Account</button>
+                </form>
+                <div id="auth-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Container -->
+        <div id="dashboard-container" class="dashboard-layout" style="display: none;">
+            <aside class="sidebar glass" style="border-radius: 0;">
+                <div class="logo">S.A.A.S</div>
+                <nav>
+                    <a class="nav-item active" onclick="switchDashboardTab('dashboard')">📊 Dashboard</a>
+                    <a class="nav-item" onclick="switchDashboardTab('attendance')">✅ Attendance</a>
+                    <a class="nav-item" onclick="switchDashboardTab('analytics')">📈 Analytics</a>
+                    <a class="nav-item" onclick="switchDashboardTab('settings')">⚙️ Settings</a>
+                </nav>
+                <button onclick="logout()" class="btn btn-outline nav-item logout-btn" style="justify-content: center;">Logout</button>
+            </aside>
+            <main class="main-content">
+                <header class="header">
+                    <div>
+                        <h2 id="welcome-message" style="font-size: 1.8rem;">Dashboard</h2>
+                        <p id="user-role-display" style="color: var(--text-secondary);"></p>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="cloud-indicator">
+                            <div class="dot"></div>
+                            Cloud Sync: Active
+                        </div>
+                        <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+                    </div>
+                </header>
+                <div class="content">
+                    
+                    <div id="section-dashboard" class="section active">
+                        <div class="stats-grid">
+                            <div class="stat-card glass" id="card-total-students" style="animation-delay: 0.1s;">
+                                <h3>Total Students</h3>
+                                <div class="value" id="stat-students">--</div>
+                            </div>
+                            <div class="stat-card glass" id="card-total-teachers" style="animation-delay: 0.2s;">
+                                <h3>Total Teachers</h3>
+                                <div class="value" id="stat-teachers">--</div>
+                            </div>
+                            <div class="stat-card glass" style="animation-delay: 0.3s;">
+                                <h3>Overall Attendance</h3>
+                                <div class="value" id="stat-attendance">--%</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-section">
+                            <div class="chart-card glass" style="animation: slideUp 0.5s ease-out 0.4s both; position: relative;">
+                                <h3 style="margin-bottom: 1rem;">Attendance Overview (7 Days)</h3>
+                                <div style="position: relative; height: 280px; width: 100%;">
+                                    <canvas id="attendanceChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="recent-activity glass" style="animation: slideUp 0.5s ease-out 0.5s both;">
+                                <h3>Recent Activity</h3>
+                                <div id="activity-list">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-attendance" class="section">
+                        <div class="glass" style="padding: 2rem; margin-bottom: 2rem;" id="gps-attendance-panel">
+                            <h3>📍 Mark Attendance (GPS)</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1rem;">Use your device's location to check-in to class securely.</p>
+                            <div class="input-group" style="max-width: 300px;">
+                                <label>Select Subject</label>
+                                <select id="gps-subject" style="width: 100%; padding: 0.75rem; border-radius: 0.5rem; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary);">
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="Physics">Physics</option>
+                                    <option value="Chemistry">Chemistry</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="markGPSAttendance()">Check In Now</button>
+                            <div id="gps-status" style="margin-top: 1rem; font-size: 0.875rem;"></div>
+                        </div>
+
+                        <div class="glass" style="padding: 2rem;">
+                            <h3>Detailed Attendance Records</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">View all recent attendance marking across subjects.</p>
+                            <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student Name</th>
+                                            <th>Subject</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="full-activity-list">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-analytics" class="section">
+                        <div class="glass" style="padding: 2rem;">
+                            <h3>Subject-Wise Performance</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Detailed breakdown of attendance by subject.</p>
+                            <div class="stats-grid" id="subject-stats-grid">
+                                <!-- Populated via JS -->
+                            </div>
+                            
+                            <h3 style="margin-top: 3rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                                Advanced Analytics Reports
+                                <button id="btn-download-report" class="btn btn-primary" onclick="downloadCSVReport()" style="font-size: 0.875rem;">⬇️ Download Full CSV</button>
+                            </h3>
+                            <div class="chart-section" style="grid-template-columns: 1fr 1fr;">
+                                <div class="chart-card glass" style="position: relative;">
+                                    <h4 style="margin-bottom: 1rem; color: var(--text-secondary);">Monthly Attendance Trend</h4>
+                                    <div style="position: relative; height: 250px; width: 100%;">
+                                        <canvas id="monthlyChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="chart-card glass" style="position: relative;">
+                                    <h4 style="margin-bottom: 1rem; color: var(--text-secondary);">Absence Reasons</h4>
+                                    <div style="position: relative; height: 250px; width: 100%;">
+                                        <canvas id="reasonsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-settings" class="section">
+                        <div class="glass" style="padding: 2rem; max-width: 600px;">
+                            <h3>Account Settings</h3>
+                            <div style="margin-top: 1.5rem;">
+                                <div class="input-group">
+                                    <label>Display Name</label>
+                                    <input type="text" id="settings-name" readonly>
+                                </div>
+                                <div class="input-group">
+                                    <label>Email Address</label>
+                                    <input type="email" id="settings-email" readonly>
+                                </div>
+                                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 2rem 0;">
+                                <h4>Notifications</h4>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                                    <span>Receive Weekly Email Reports</span>
+                                    <input type="checkbox" checked style="width: auto;">
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                                    <span>Low Attendance Alerts (< 75%)</span>
+                                    <input type="checkbox" checked style="width: auto;">
+                                </div>
+                                <button class="btn btn-primary w-100" style="margin-top: 2rem;" onclick="showMessage('Settings saved!', 'success')">Save Preferences</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget">
+        <button class="chat-btn" onclick="toggleChat()">💬</button>
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <span>Cloud S.A.A.S Bot</span>
+                <span style="cursor:pointer;" onclick="toggleChat()">✖</span>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-msg bot">Hi! I'm your Cloud AI assistant. How can I help you today?</div>
+            </div>
+            <form class="chat-input" onsubmit="sendChatMessage(event)">
+                <input type="text" id="chat-input-text" placeholder="Type a message..." required>
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
